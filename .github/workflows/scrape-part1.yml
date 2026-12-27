@@ -1,0 +1,36 @@
+name: Scrape Part 1
+
+on:
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Download scraper binary
+        run: |
+          curl -fsSL -o google-maps-scraper \
+            https://github.com/gosom/google-maps-scraper/releases/download/v1.32.0/google_maps_scraper-1.32.0-linux-amd64
+          chmod +x google-maps-scraper
+
+      - name: Install Playwright browser
+        run: ./google-maps-scraper --help >/dev/null 2>&1 || true
+
+      - name: Run part_1.txt
+        run: |
+          ./google-maps-scraper \
+            -input part_1.txt \
+            -results part_1.csv \
+            -email -depth 5 -exit-on-inactivity 5m
+
+      - name: Upload part_1.csv artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-1-results
+          path: part_1.csv
+          if-no-files-found: ignore
